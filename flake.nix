@@ -24,6 +24,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    nix-on-droid = {
+      url = "github:nix-community/nix-on-droid/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     nixie.url = "github:khuedoan/nixie";
   };
 
@@ -41,6 +46,7 @@
       nixos-hardware,
       home-manager,
       home-manager-unstable,
+      nix-on-droid,
       nixie,
       ...
     }:
@@ -149,6 +155,13 @@
         macos-test = mkHost {
           host = "macos-test";
           system = "aarch64-darwin";
+        };
+      };
+
+      nixOnDroidConfigurations = {
+        astra2 = nix-on-droid.lib.nixOnDroidConfiguration {
+          pkgs = nixpkgs.legacyPackages.aarch64-linux;
+          modules = [ ./hosts/astra2.nix ];
         };
       };
 

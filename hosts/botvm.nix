@@ -12,8 +12,6 @@
   ];
 
   home = {
-    username = "box";
-    homeDirectory = "/home/box";
     stateVersion = "26.05";
 
     # Same as base's environment.systemPackages on NixOS/darwin

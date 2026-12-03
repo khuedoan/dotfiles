@@ -117,7 +117,8 @@ configuration with the home-manager version locked in `flake.lock`):
 make home HOST=HOSTNAME
 ```
 
-`HOST` is a host (for the current user) or `USER@HOSTNAME`. See
+Or, without `make`, `./scripts/bootstrap-home.sh HOSTNAME`. `HOST` is a host
+(for the current user) or `USER@HOSTNAME`. See
 `scripts/bootstrap-home.sh` for the other settings (`CHECKOUT`, `REPO_URL`,
 `GC_OLDER_THAN`, ...).
 

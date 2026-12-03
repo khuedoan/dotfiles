@@ -1,9 +1,10 @@
 # Grok Bot box: Debian container (not NixOS), no systemd, user `box`.
 # Standalone home-manager (homeHosts in flake.nix). Only /workspace survives
 # when the box is replaced, so Nix is reinstalled by the bootstrap, and there's
-# no systemd timer for nix.gc. From the checkout in /workspace/dotfiles:
+# no systemd timer for nix.gc. From the checkout in /workspace/dotfiles (make
+# isn't installed on a fresh box, so not `make home`):
 #
-#   make home HOST=botvm GC_OLDER_THAN=30d
+#   GC_OLDER_THAN=30d ./scripts/bootstrap-home.sh botvm
 { pkgs, ... }:
 
 {
@@ -18,7 +19,8 @@
   home = {
     stateVersion = "26.05";
 
-    # Same as base's environment.systemPackages on NixOS/darwin
+    # Same as base's environment.systemPackages on NixOS/darwin, plus zsh
+    # (programs.zsh.enable there) for the linked .zshrc, not a login shell here
     packages = with pkgs; [
       curl
       git
@@ -27,6 +29,7 @@
       tree
       unzip
       watch
+      zsh
     ];
   };
 

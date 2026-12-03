@@ -47,6 +47,22 @@ log() { printf '\033[1m==> %s\033[0m\n' "$*"; }
 
 # 1. Nix, single-user (works without an init system to supervise a daemon)
 if ! command -v nix >/dev/null 2>&1 && [ ! -x "$HOME/.nix-profile/bin/nix" ]; then
+    # The installer needs curl and xz, which minimal images often lack
+    missing=()
+    command -v curl >/dev/null 2>&1 || missing+=(curl)
+    command -v xz >/dev/null 2>&1 || missing+=(xz)
+    if [ ${#missing[@]} -gt 0 ]; then
+        log "Installing ${missing[*]}"
+        if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${missing[@]/#xz/xz-utils}"
+        elif command -v dnf >/dev/null 2>&1; then
+            sudo dnf install -y "${missing[@]}"
+        else
+            echo "error: install ${missing[*]} first" >&2
+            exit 1
+        fi
+    fi
     log "Installing Nix (single-user)"
     if [ ! -d /nix ]; then
         sudo install -d -m 0755 -o "$(id -u)" -g "$(id -g)" /nix

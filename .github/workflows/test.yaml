@@ -34,10 +34,11 @@ jobs:
       - uses: NixOS/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
 
+      # Every homeConfigurations entry for this runner's system (flake.nix checks)
       - name: Build home configurations
         run: |
-          for config in $(nix eval --json --apply builtins.attrNames .#homeConfigurations | jq -r '.[]'); do
-            nix build ".#homeConfigurations.\"$config\".activationPackage"
+          for check in $(nix eval --json --apply builtins.attrNames .#checks.x86_64-linux | jq -r '.[] | select(startswith("home-"))'); do
+            nix build ".#checks.x86_64-linux.\"$check\""
           done
 
   darwin:

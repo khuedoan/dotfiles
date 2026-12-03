@@ -34,7 +34,6 @@
 
   outputs =
     inputs@{
-      self,
       nixpkgs,
       nixpkgs-unstable,
       darwin,
@@ -106,9 +105,13 @@
             ];
         };
 
+      # Standalone home-manager on a machine without NixOS or nix-darwin
+      # (e.g. the Grok Bot box, or Fedora): hosts/<host>.nix is a home-manager
+      # module, built as homeConfigurations."<user>@<host>".
       mkHome =
         {
           host,
+          user,
           system,
           nixpkgsSource ? nixpkgs,
           homeManagerSource ? home-manager,
@@ -119,8 +122,29 @@
             overlays = [ packageOverlay ];
           };
           extraSpecialArgs = { inherit inputs; };
-          modules = [ ./hosts/${host}.nix ];
+          modules = [
+            {
+              home.username = user;
+              home.homeDirectory = nixpkgs.lib.mkDefault (
+                if nixpkgs.lib.hasSuffix "darwin" system then "/Users/${user}" else "/home/${user}"
+              );
+            }
+            ./hosts/${host}.nix
+          ];
         };
+
+      # host -> mkHome arguments. Add a machine here to get its
+      # homeConfigurations entry, CI build and flake check.
+      homeHosts = {
+        botvm = {
+          user = "box";
+          system = "x86_64-linux";
+        };
+      };
+
+      homeConfigurations = nixpkgs.lib.mapAttrs' (
+        host: args: nixpkgs.lib.nameValuePair "${args.user}@${host}" (mkHome ({ inherit host; } // args))
+      ) homeHosts;
     in
     {
       nixosConfigurations = {
@@ -169,15 +193,15 @@
         };
       };
 
-      # Standalone home-manager, for machines that don't run NixOS
-      homeConfigurations = {
-        "box@botvm" = mkHome {
-          host = "botvm";
-          system = "x86_64-linux";
-        };
-      };
+      inherit homeConfigurations;
 
-      checks.x86_64-linux."home-box@botvm" = self.homeConfigurations."box@botvm".activationPackage;
+      # checks.<system>."home-<user>@<host>": every home configuration builds
+      checks = nixpkgs.lib.foldlAttrs (
+        acc: name: home:
+        nixpkgs.lib.recursiveUpdate acc {
+          ${home.pkgs.stdenv.hostPlatform.system}."home-${name}" = home.activationPackage;
+        }
+      ) { } homeConfigurations;
 
       devShells.x86_64-linux.default =
         with nixpkgs.legacyPackages.x86_64-linux;

@@ -1,5 +1,5 @@
 .POSIX:
-.PHONY: default build switch diff update fmt check install install-pxe ssh-keygen clean
+.PHONY: default build switch diff update fmt check install install-pxe botvm botvm-diff ssh-keygen clean
 
 default: diff switch
 
@@ -40,6 +40,17 @@ install-pxe:
 		--hosts hosts/hosts.json \
 		--deployment-ssh-user khuedoan \
 		--address 192.168.1.30
+
+botvm:
+	./scripts/bootstrap-botvm.sh
+
+botvm-diff:
+	nix run github:nix-community/home-manager/release-26.05 -- build \
+		--flake '.#box@botvm' \
+		--option accept-flake-config true
+	nix run nixpkgs#dix -- \
+		--verbose \
+		$${XDG_STATE_HOME:-$$HOME/.local/state}/nix/profiles/home-manager ./result
 
 ssh-keygen:
 	ssh-tpm-keygen

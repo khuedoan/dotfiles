@@ -24,10 +24,13 @@ Repository layout:
   - `dotfiles`: configuration for nvim, tmux, zsh, fzf, sway, and more!
   - `personal`: personal-machine configuration
   - `work`: work-specific packages and configuration
+  - `grokbot-skills`: Grok Bot skills sync (home-manager only)
 - Modules follow this pattern:
   - `default.nix`: entrypoint (Nix convention)
   - `darwin.nix`: Darwin override
   - `linux.nix`: Linux override
+  - `home.nix`: home-manager part, also used by standalone home-manager hosts
+    such as `hosts/botvm.nix`
 
 ## Customize the configuration
 
@@ -96,6 +99,24 @@ installs Nix and Homebrew automatically on a fresh macOS system if they are not
 already present.
 
 Then reboot.
+
+### Non-NixOS Linux (standalone home-manager)
+
+For machines without NixOS or nix-darwin, like the Grok Bot box (a Debian
+container without systemd, `hosts/botvm.nix`), `homeConfigurations` reuse the
+home-manager parts of the modules (`modules/*/home.nix`). Bootstrap
+(idempotent: installs single-user Nix if missing, clones to
+`/workspace/dotfiles` and applies `box@botvm`):
+
+```sh
+make botvm
+```
+
+Preview changes against the current generation:
+
+```sh
+make botvm-diff
+```
 
 ## Usage
 

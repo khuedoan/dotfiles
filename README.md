@@ -102,20 +102,29 @@ Then reboot.
 
 ### Non-NixOS Linux (standalone home-manager)
 
-For machines without NixOS or nix-darwin, like the Grok Bot box (a Debian
-container without systemd, `hosts/botvm.nix`), `homeConfigurations` reuse the
-home-manager parts of the modules (`modules/*/home.nix`). Bootstrap
-(idempotent: installs single-user Nix if missing, clones to
-`/workspace/dotfiles` and applies `box@botvm`):
+For machines without NixOS or nix-darwin (a Fedora laptop, or the Grok Bot box
+in `hosts/botvm.nix`), the host file is a home-manager module that imports the
+modules' `home.nix` parts. To add one:
+
+- Create `hosts/${HOSTNAME}.nix` (see `hosts/botvm.nix`)
+- Add it to `homeHosts` in `flake.nix` with its `user` and `system`; this
+  creates `homeConfigurations."USER@HOSTNAME"`, a flake check and a CI build
+
+Bootstrap (idempotent: installs single-user Nix if missing, then applies the
+configuration with the home-manager version locked in `flake.lock`):
 
 ```sh
-make botvm
+make home HOST=HOSTNAME
 ```
+
+`HOST` is a host (for the current user) or `USER@HOSTNAME`. See
+`scripts/bootstrap-home.sh` for the other settings (`CHECKOUT`, `REPO_URL`,
+`GC_OLDER_THAN`, ...).
 
 Preview changes against the current generation:
 
 ```sh
-make botvm-diff
+make home-diff HOST=HOSTNAME
 ```
 
 ## Usage

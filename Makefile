@@ -1,5 +1,5 @@
 .POSIX:
-.PHONY: default build switch diff update fmt check install install-pxe botvm botvm-diff ssh-keygen clean
+.PHONY: default build switch diff update fmt check install install-pxe home home-diff ssh-keygen clean
 
 default: diff switch
 
@@ -41,12 +41,14 @@ install-pxe:
 		--deployment-ssh-user khuedoan \
 		--address 192.168.1.30
 
-botvm:
-	./scripts/bootstrap-botvm.sh
+# Standalone home-manager hosts: HOST=<host> (for $USER) or HOST=<user>@<host>
+home:
+	./scripts/bootstrap-home.sh '$(HOST)'
 
-botvm-diff:
-	nix run github:nix-community/home-manager/release-26.05 -- build \
-		--flake '.#box@botvm' \
+home-diff:
+	attr='$(HOST)'; case "$$attr" in *@*) ;; *) attr="$$(id -un)@$$attr" ;; esac; \
+	nix run --inputs-from . home-manager -- build \
+		--flake ".#$$attr" \
 		--option accept-flake-config true
 	nix run nixpkgs#dix -- \
 		--verbose \

@@ -1,5 +1,9 @@
 # Grok Bot box: Debian container (not NixOS), no systemd, user `box`.
-# Standalone home-manager, applied by scripts/bootstrap-botvm.sh.
+# Standalone home-manager (homeHosts in flake.nix). Only /workspace survives
+# when the box is replaced, so Nix is reinstalled by the bootstrap, and there's
+# no systemd timer for nix.gc. From the checkout in /workspace/dotfiles:
+#
+#   make home HOST=botvm GC_OLDER_THAN=30d
 { pkgs, ... }:
 
 {

@@ -34,6 +34,7 @@
 
   outputs =
     inputs@{
+      self,
       nixpkgs,
       nixpkgs-unstable,
       darwin,
@@ -104,6 +105,22 @@
               ./hosts/${host}.nix
             ];
         };
+
+      mkHome =
+        {
+          host,
+          system,
+          nixpkgsSource ? nixpkgs,
+          homeManagerSource ? home-manager,
+        }:
+        homeManagerSource.lib.homeManagerConfiguration {
+          pkgs = import nixpkgsSource {
+            inherit system;
+            overlays = [ packageOverlay ];
+          };
+          extraSpecialArgs = { inherit inputs; };
+          modules = [ ./hosts/${host}.nix ];
+        };
     in
     {
       nixosConfigurations = {
@@ -151,6 +168,16 @@
           system = "aarch64-darwin";
         };
       };
+
+      # Standalone home-manager, for machines that don't run NixOS
+      homeConfigurations = {
+        "box@botvm" = mkHome {
+          host = "botvm";
+          system = "x86_64-linux";
+        };
+      };
+
+      checks.x86_64-linux."home-box@botvm" = self.homeConfigurations."box@botvm".activationPackage;
 
       devShells.x86_64-linux.default =
         with nixpkgs.legacyPackages.x86_64-linux;

@@ -1,0 +1,87 @@
+# Grok Bot box: Debian container (not NixOS), no systemd, user `box`.
+# Standalone home-manager, applied by scripts/bootstrap-botvm.sh.
+{ pkgs, ... }:
+
+{
+  imports = [
+    ../modules/cli/home.nix
+    ../modules/cli/home-linux.nix
+    ../modules/dotfiles/home.nix
+    ../modules/work/home.nix
+    ../modules/grokbot-skills/home.nix
+  ];
+
+  home = {
+    username = "box";
+    homeDirectory = "/home/box";
+    stateVersion = "26.05";
+
+    # Same as base's environment.systemPackages on NixOS/darwin
+    packages = with pkgs; [
+      curl
+      git
+      jujutsu
+      tmux
+      tree
+      unzip
+      watch
+    ];
+  };
+
+  targets.genericLinux.enable = true;
+
+  programs = {
+    home-manager.enable = true;
+
+    direnv = {
+      enable = true;
+      silent = true;
+    };
+
+    # Agent shells are bash, keep it minimal
+    bash = {
+      enable = true;
+      bashrcExtra = ''
+        if [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
+          . "$HOME/.nix-profile/etc/profile.d/nix.sh"
+        fi
+        if [ -e "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
+          . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+        fi
+        export PATH="$PATH:$HOME/.local/bin"
+      '';
+    };
+  };
+
+  dotfiles = {
+    # /home is not persistent on the box, /workspace is
+    checkoutRoot = "/workspace/dotfiles";
+    # Shared with other agents: no plaintext credentials, use the gh CLI login
+    sharedHost = true;
+    gitCredentialHelper = "gh";
+    wallpaper.enable = false;
+    # Desktop-only files
+    excludeFiles = [
+      "./.config/feh/themes"
+      "./.config/kitty/kitty.conf"
+      "./.config/kitty/kitty.d/keymaps.conf"
+      "./.config/kitty/kitty.d/theme.conf"
+      "./.config/kitty/navigator.py"
+      "./.config/mpv/input.conf"
+      "./.config/mpv/mpv.conf"
+      "./.config/niri/config.kdl"
+      "./.config/noctalia/config.toml"
+      "./.config/sway/config"
+      "./.config/sway/config.d/keymaps"
+      "./.config/sway/config.d/theme"
+      "./.config/vimium/config.json"
+      "./.config/zathura/zathurarc"
+      "./.config/zed/keymap.json"
+      "./.config/zed/settings.json"
+      "./.local/bin/toggle-recording"
+    ];
+  };
+
+  # Skills live in a separate private repository (not here), e.g.:
+  # grokbot.skillsSource = "/workspace/grokbot-skills/skills";
+}

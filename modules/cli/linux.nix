@@ -13,9 +13,5 @@
     gnupg.agent.enable = true;
   };
 
-  home-manager.users.${config.primaryUser.username}.home.packages = with pkgs.unstable; [
-    # AI sandboxing
-    bubblewrap
-    socat
-  ];
+  home-manager.users.${config.primaryUser.username} = import ./home-linux.nix;
 }

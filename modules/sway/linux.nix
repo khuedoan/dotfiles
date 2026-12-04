@@ -13,11 +13,18 @@
     extraPackages = with pkgs; [
       autotiling
       grim
-      pkgs.unstable.noctalia
       slurp
       soteria
       wl-clipboard
     ];
+  };
+
+  programs.noctalia = {
+    enable = true;
+    systemd = {
+      enable = true;
+      target = "sway-session.target";
+    };
   };
 
   xdg.portal = {

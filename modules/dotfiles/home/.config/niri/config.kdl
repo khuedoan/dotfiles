@@ -41,7 +41,6 @@ layout {
 
 prefer-no-csd
 
-spawn-at-startup "noctalia"
 spawn-at-startup "fcitx5" "-d"
 spawn-at-startup "soteria"
 

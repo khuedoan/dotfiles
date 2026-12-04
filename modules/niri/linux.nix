@@ -13,9 +13,12 @@
   '';
 
   programs.niri.enable = true;
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+  };
 
   environment.systemPackages = with pkgs; [
-    pkgs.unstable.noctalia
     soteria
     wl-clipboard
   ];

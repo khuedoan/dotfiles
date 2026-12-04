@@ -103,5 +103,23 @@
         package = pkgs.adwaita-icon-theme;
       };
     };
+
+    services.voxtype = {
+      enable = true;
+      package = pkgs.voxtype-onnx;
+      loadModels = [ "parakeet-unified-en-0.6b" ];
+      settings = {
+        engine = "parakeet";
+        hotkey.enabled = false;
+        parakeet = {
+          model = "parakeet-unified-en-0.6b";
+          streaming = true;
+          # Streaming requires multiples of 80ms.
+          streaming_chunk_secs = 0.48;
+          streaming_left_context_secs = 1.6;
+          streaming_right_context_secs = 0.48;
+        };
+      };
+    };
   };
 }

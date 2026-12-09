@@ -22,6 +22,7 @@
       curl
       git
       jujutsu
+      just
       tmux
       tree
       unzip

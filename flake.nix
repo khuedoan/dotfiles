@@ -152,15 +152,19 @@
         };
       };
 
-      devShells.x86_64-linux.default =
-        with nixpkgs.legacyPackages.x86_64-linux;
-        mkShell {
-          packages = [
-            gnumake
-            nh
-            nixie.packages.x86_64-linux.default
-            nixos-anywhere
-          ];
-        };
+      devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [ pkgs.just pkgs.nh ] ++ nixpkgs.lib.optionals (system == "x86_64-linux") [
+              nixie.packages.${system}.default
+              pkgs.nixos-anywhere
+            ];
+          };
+        }
+      );
     };
 }

@@ -157,6 +157,7 @@
         mkShell {
           packages = [
             gnumake
+            nh
             nixie.packages.x86_64-linux.default
             nixos-anywhere
           ];

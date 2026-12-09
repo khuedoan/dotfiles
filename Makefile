@@ -45,4 +45,4 @@ ssh-keygen:
 	ssh-tpm-keygen
 
 clean:
-	nix-collect-garbage --delete-old --log-format bar
+	nh clean user --keep-since 30d --no-gcroots

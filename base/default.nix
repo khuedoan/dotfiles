@@ -30,6 +30,13 @@
 
     programs = {
       zsh.enable = true;
+      nh = {
+        enable = true;
+        clean = {
+          enable = true;
+          extraArgs = "--keep-since 30d --no-gcroots";
+        };
+      };
       direnv = {
         enable = true;
         silent = true;
@@ -42,10 +49,6 @@
           "nix-command"
           "flakes"
         ];
-      };
-      gc = {
-        automatic = true;
-        options = "--delete-older-than 30d";
       };
     };
 

@@ -152,7 +152,7 @@
         };
       };
 
-      devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (
+      devShells = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};

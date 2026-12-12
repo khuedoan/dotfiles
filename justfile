@@ -6,6 +6,13 @@ switch $host="":
 build $host="":
     nh {{platform}} build . ${host:+-H "$host"} --out-link ./result
 
+# Grok Bot box, non-interactive for agents
+botvm:
+    nh home switch . -c box@botvm -b hm-bak
+
+botvm-build:
+    nh home build . -c box@botvm --out-link ./result
+
 update:
     nix flake update
 

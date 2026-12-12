@@ -24,10 +24,13 @@ Repository layout:
   - `dotfiles`: configuration for nvim, tmux, zsh, fzf, sway, and more!
   - `personal`: personal-machine configuration
   - `work`: work-specific packages and configuration
+  - `grokbot-skills`: Grok Bot skills sync (home-manager only)
 - Modules follow this pattern:
   - `default.nix`: entrypoint (Nix convention)
   - `darwin.nix`: Darwin override
   - `linux.nix`: Linux override
+  - `home.nix`: home-manager part, also used by standalone home-manager hosts
+    such as `hosts/botvm.nix`
 
 ## Customize the configuration
 
@@ -110,6 +113,22 @@ Bootstrap once with:
 
 ```sh
 ./scripts/bootstrap.py
+```
+
+`homeConfigurations` reuse the home-manager parts of the modules
+(`modules/*/home.nix`), like the Grok Bot box (`hosts/botvm.nix`), a Debian
+container without systemd where bootstrap installs single-user Nix. Clone the
+repository to `/workspace/dotfiles`, bootstrap, then apply from a new shell in
+the repository:
+
+```sh
+nix develop -c just botvm
+```
+
+Build and diff against the current generation without switching:
+
+```sh
+just botvm-build
 ```
 
 ## Usage

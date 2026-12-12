@@ -1,5 +1,11 @@
 # Grok Bot box: Debian container (not NixOS), no systemd, user `box`.
-# Standalone home-manager (homeConfigurations in flake.nix).
+# Standalone home-manager (homeHosts in flake.nix). Only /workspace survives
+# when the box is replaced, so Nix is reinstalled by the bootstrap, and there's
+# no systemd timer for nh clean. From the checkout in /workspace/dotfiles:
+#
+#   ./scripts/bootstrap.py
+#   just home botvm
+#   just clean
 { pkgs, ... }:
 
 {

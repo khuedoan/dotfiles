@@ -115,20 +115,26 @@ Bootstrap once with:
 ./scripts/bootstrap.py
 ```
 
-`homeConfigurations` reuse the home-manager parts of the modules
-(`modules/*/home.nix`), like the Grok Bot box (`hosts/botvm.nix`), a Debian
-container without systemd where bootstrap installs single-user Nix. Clone the
-repository to `/workspace/dotfiles`, bootstrap, then apply from a new shell in
-the repository:
+Without systemd (e.g. in a container), it installs single-user Nix.
+
+The host file is a home-manager module that imports the modules' `home.nix`
+parts (see `hosts/botvm.nix`, the Grok Bot box). To add a machine:
+
+- Create `hosts/${HOSTNAME}.nix`
+- Add it to `homeHosts` in `flake.nix` with its `user` and `system`; this
+  creates `homeConfigurations."USER@HOSTNAME"`, a flake check and a CI build
+
+Then apply from a new shell in the repository:
 
 ```sh
-nix develop -c just botvm
+nix develop -c just home HOSTNAME
 ```
 
-Build and diff against the current generation without switching:
+`HOSTNAME` is a host (for the current user) or `USER@HOSTNAME`. Build and diff
+against the current generation without switching:
 
 ```sh
-just botvm-build
+just home-build HOSTNAME
 ```
 
 ## Usage

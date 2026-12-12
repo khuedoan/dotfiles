@@ -6,12 +6,14 @@ switch $host="":
 build $host="":
     nh {{platform}} build . ${host:+-H "$host"} --out-link ./result
 
-# Grok Bot box, non-interactive for agents
-botvm:
-    nh home switch . -c box@botvm -b hm-bak
+# Switch a standalone home-manager host (or user@host), without prompting for agents
+home $host:
+    case "$host" in *@*) ;; *) host="$(id -un)@$host" ;; esac; \
+    nh home switch . -c "$host" -b hm-bak
 
-botvm-build:
-    nh home build . -c box@botvm --out-link ./result
+home-build $host:
+    case "$host" in *@*) ;; *) host="$(id -un)@$host" ;; esac; \
+    nh home build . -c "$host" --out-link ./result
 
 update:
     nix flake update

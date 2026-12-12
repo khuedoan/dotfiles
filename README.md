@@ -54,7 +54,7 @@ Boot into the NixOS live ISO, then install the tools needed for the initial
 bootstrap:
 
 ```sh
-nix-shell -p git gnumake neovim disko
+nix-shell -p git just neovim disko
 ```
 
 Clone the repository and run the installer:
@@ -62,7 +62,7 @@ Clone the repository and run the installer:
 ```sh
 git clone https://github.com/khuedoan/dotfiles
 cd dotfiles
-make install host=HOSTNAME disk=/dev/DISK
+just install HOSTNAME /dev/DISK
 ```
 
 Replace `HOSTNAME` with the host module you want to install and `/dev/DISK` with
@@ -73,7 +73,7 @@ the target disk device.
 Install NixOS over the network using [nixie](https://github.com/khuedoan/nixie)
 
 ```sh
-make install-pxe
+just install-pxe
 ```
 
 ### macOS
@@ -83,67 +83,83 @@ Before the first run:
 - Update `primaryUser.username` values in `hosts/`
 - Go to `Settings > Privacy & Security > Full Disk Access` and allow Terminal
 
-Clone the repository and apply the configuration:
+On a fresh Mac, run bootstrap once to install Nix and Homebrew:
 
 ```sh
 git clone https://github.com/khuedoan/dotfiles
 cd dotfiles
-make switch host=HOSTNAME
+./scripts/bootstrap.py
 ```
 
-Replace `HOSTNAME` with the matching entry in `flake.nix`. The rebuild script
-installs Nix and Homebrew automatically on a fresh macOS system if they are not
-already present.
+Then apply the configuration from a new terminal in the repository:
 
-Then reboot.
+```sh
+NIX_CONFIG='extra-experimental-features = nix-command flakes' \
+  nix develop -c just switch HOSTNAME
+```
+
+Replace `HOSTNAME` with the matching entry in `flake.nix`, then reboot.
+
+### Other Linux distributions
+
+While full system configuration only works on NixOS and macOS, other Linux
+distributions can use [standalone home-manager](https://nix-community.github.io/home-manager/nix-flakes/standalone.html)
+as well.
+
+Bootstrap once with:
+
+```sh
+./scripts/bootstrap.py
+```
 
 ## Usage
 
-Diff the new configuration against the current system profile:
+Enter the development shell from the repository root:
 
 ```sh
-make diff
+nix develop
 ```
 
 Apply changes on an installed machine:
 
 ```sh
-make switch
+just
 ```
 
 Update packages:
 
 ```sh
-make update
+just update
 ```
 
 Build a specific host without switching:
 
 ```sh
-make build host=HOSTNAME
+just build HOSTNAME
 ```
 
 Generate an SSH key backed by TPM hardware:
 
 ```sh
-make ssh-keygen
+just ssh-keygen
 ```
 
 Clean up Nix store:
 
 ```sh
-make clean
+just clean
 ```
 
 ## Testing
 
-GitHub Actions builds all NixOS and Darwin hosts, then applies the test hosts.
+Tests run in GitHub Actions workflows.
 
 You can also test this locally in VMs:
 
 NixOS:
 
-1. `make test` <!-- TODO add test VM back -->
+1. Run `nh os build-vm . -H HOSTNAME --out-link ./result`.
+2. Run the generated VM launcher under `./result/bin/`.
 
 macOS:
 

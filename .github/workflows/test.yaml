@@ -26,6 +26,20 @@ jobs:
             nix build ".#nixosConfigurations.\"$host\".config.system.build.toplevel"
           done
 
+  home:
+    name: Home Manager
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: NixOS/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Build home configurations
+        run: |
+          for config in $(nix eval --json --apply builtins.attrNames .#homeConfigurations | jq -r '.[]'); do
+            nix build ".#homeConfigurations.\"$config\".activationPackage"
+          done
+
   darwin:
     name: Darwin
     if: github.event_name == 'workflow_dispatch'

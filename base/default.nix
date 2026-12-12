@@ -50,6 +50,9 @@
           "nix-command"
           "flakes"
         ];
+        trusted-users = [
+          "khuedoan"
+        ];
       };
     };
 

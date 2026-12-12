@@ -26,7 +26,27 @@ def nix_installed() -> bool:
     )
 
 
+def install_installer_deps() -> None:
+    # The Nix installer needs curl and xz, which minimal images often lack
+    missing = [tool for tool in ("curl", "xz") if shutil.which(tool) is None]
+    if not missing:
+        return
+    if shutil.which("apt-get"):
+        packages = ["xz-utils" if tool == "xz" else tool for tool in missing]
+        subprocess.run(["sudo", "apt-get", "update", "-qq"], check=True)
+        subprocess.run(
+            ["sudo", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "-qq", *packages],
+            check=True,
+        )
+    elif shutil.which("dnf"):
+        subprocess.run(["sudo", "dnf", "install", "-y", *missing], check=True)
+    else:
+        raise SystemExit(f"Install {' '.join(missing)} first")
+
+
 def install_nix(platform: str) -> None:
+    if platform == "linux":
+        install_installer_deps()
     if platform == "linux" and not Path("/run/systemd/system").is_dir():
         # No init system to supervise the daemon (e.g. a container)
         if not Path("/nix").exists():

@@ -9,7 +9,11 @@ let
   username = config.primaryUser.username;
   home = config.users.users.${username}.home;
   profilePaths = map (lib.replaceStrings
-    [ "$HOME" "$USER" "\${XDG_STATE_HOME}" ]
+    [
+      "$HOME"
+      "$USER"
+      "\${XDG_STATE_HOME}"
+    ]
     [
       home
       username

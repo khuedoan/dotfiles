@@ -122,6 +122,14 @@ in
         ];
       };
     };
+
+    vmVariant = {
+      virtualisation.qemu.options = [
+        "-device virtio-vga-gl"
+        "-display gtk,gl=on"
+      ];
+      users.users.${username}.password = "testvm";
+    };
   };
 
   # This value determines the NixOS release from which the default
@@ -155,13 +163,5 @@ in
   home-manager.users.${username} = {
     home.stateVersion = "23.05";
     services.ssh-tpm-agent.enable = true;
-  };
-
-  virtualisation.vmVariant = {
-    virtualisation.qemu.options = [
-      "-device virtio-vga-gl"
-      "-display gtk,gl=on"
-    ];
-    users.users.${username}.password = "testvm";
   };
 }

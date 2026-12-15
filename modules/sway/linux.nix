@@ -1,29 +1,31 @@
 { config, pkgs, ... }:
 
 {
-  programs.zsh.loginShellInit = ''
-    if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
-      exec sway
-    fi
-  '';
+  programs = {
+    zsh.loginShellInit = ''
+      if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
+        exec sway
+      fi
+    '';
 
-  programs.sway = {
-    enable = true;
-    wrapperFeatures.gtk = true;
-    extraPackages = with pkgs; [
-      autotiling
-      grim
-      slurp
-      soteria
-      wl-clipboard
-    ];
-  };
-
-  programs.noctalia = {
-    enable = true;
-    systemd = {
+    sway = {
       enable = true;
-      target = "sway-session.target";
+      wrapperFeatures.gtk = true;
+      extraPackages = with pkgs; [
+        autotiling
+        grim
+        slurp
+        soteria
+        wl-clipboard
+      ];
+    };
+
+    noctalia = {
+      enable = true;
+      systemd = {
+        enable = true;
+        target = "sway-session.target";
+      };
     };
   };
 

@@ -6,16 +6,19 @@
 }:
 
 {
-  programs.zsh.loginShellInit = ''
-    if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
-      exec niri-session -l
-    fi
-  '';
+  programs = {
+    zsh.loginShellInit = ''
+      if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" -eq 1 ]; then
+        exec niri-session -l
+      fi
+    '';
 
-  programs.niri.enable = true;
-  programs.noctalia = {
-    enable = true;
-    systemd.enable = true;
+    niri.enable = true;
+
+    noctalia = {
+      enable = true;
+      systemd.enable = true;
+    };
   };
 
   environment.systemPackages = with pkgs; [

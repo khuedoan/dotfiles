@@ -5,7 +5,13 @@ let
 in
 
 {
-  system.primaryUser = username;
+  system = {
+    primaryUser = username;
+
+    # Used for backwards compatibility, please read the changelog before changing.
+    # $ darwin-rebuild changelog
+    stateVersion = 6;
+  };
 
   # TODO https://github.com/LnL7/nix-darwin/issues/682
   users.users.${username}.home = "/Users/${username}";
@@ -40,8 +46,4 @@ in
     home.stateVersion = lib.mkDefault "25.05";
     programs.home-manager.enable = lib.mkDefault true;
   };
-
-  # Used for backwards compatibility, please read the changelog before changing.
-  # $ darwin-rebuild changelog
-  system.stateVersion = 6;
 }

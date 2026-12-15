@@ -1,18 +1,20 @@
 { config, pkgs, ... }:
 
 {
-  environment.systemPackages = with pkgs; [
-    colima
-    coreutils
-    docker
-    gnupg
-    mosh
-    pinentry-tty
-  ];
+  environment = {
+    systemPackages = with pkgs; [
+      colima
+      coreutils
+      docker
+      gnupg
+      mosh
+      pinentry-tty
+    ];
 
-  environment.systemPath = [
-    "${config.homebrew.prefix}/bin"
-  ];
+    systemPath = [
+      "${config.homebrew.prefix}/bin"
+    ];
+  };
 
   # Create /etc/zshrc that loads the nix-darwin environment.
   programs = {

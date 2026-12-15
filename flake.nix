@@ -56,7 +56,7 @@
             config = prev.config;
           };
 
-          unofficial = inputs.llm-agents.packages.${system} // import ./pkgs { pkgs = final; };
+          unofficial = inputs.llm-agents.packages.${system};
         };
 
       baseModules = [
@@ -159,7 +159,11 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [ pkgs.just pkgs.nh ] ++ nixpkgs.lib.optionals (system == "x86_64-linux") [
+            packages = [
+              pkgs.just
+              pkgs.nh
+            ]
+            ++ nixpkgs.lib.optionals (system == "x86_64-linux") [
               nixie.packages.${system}.default
               pkgs.nixos-anywhere
             ];

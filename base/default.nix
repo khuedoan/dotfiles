@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   platform,
@@ -51,7 +52,7 @@
           "flakes"
         ];
         trusted-users = [
-          "khuedoan"
+          config.primaryUser.username
         ];
       };
     };

@@ -1,5 +1,3 @@
-{ lib, ... }:
-
 {
   imports = [
     ../modules/cli
@@ -8,5 +6,4 @@
   ];
 
   primaryUser.username = "runner";
-
 }

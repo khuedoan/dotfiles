@@ -41,9 +41,4 @@
     upgrade = false;
     allowReboot = true;
   };
-
-  nix.settings.trusted-users = [
-    "root"
-    config.primaryUser.username
-  ];
 }

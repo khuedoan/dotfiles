@@ -1,5 +1,3 @@
-{ config, ... }:
-
 {
   imports = [
     ../modules/cli
@@ -16,12 +14,6 @@
   nixpkgs = {
     hostPlatform = "x86_64-linux";
   };
-
-  nix.settings.trusted-users = [
-    "root"
-    "khuedoan"
-  ];
-
 
   networking = {
     firewall = {

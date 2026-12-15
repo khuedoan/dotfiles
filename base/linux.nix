@@ -80,10 +80,6 @@ in
 
   time.timeZone = "Asia/Ho_Chi_Minh";
 
-  i18n = {
-    defaultLocale = "en_US.UTF-8";
-  };
-
   services = {
     openssh = {
       enable = true;
@@ -91,7 +87,6 @@ in
         PasswordAuthentication = false;
       };
     };
-    dbus.enable = true;
     blueman.enable = true;
     tailscale.enable = true;
     gvfs.enable = true;
@@ -104,7 +99,6 @@ in
   };
 
   security = {
-    polkit.enable = true;
     rtkit.enable = true;
     tpm2.enable = true;
   };

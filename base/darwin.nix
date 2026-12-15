@@ -29,7 +29,6 @@ in
   };
 
   nix = {
-    # configureBuildUsers = true;
     settings = {
       allowed-users = [
         "@admin"

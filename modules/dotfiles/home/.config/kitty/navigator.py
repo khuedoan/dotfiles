@@ -427,7 +427,7 @@ def format_agent(window: dict, state: str, agent: str) -> str:
 
 
 def pick_agent() -> tuple[str, str] | None:
-    [os_window] = json.loads(kitty(["ls"]))
+    [os_window] = json.loads(kitty(["ls", "--match", "state:focused_os_window"]))
     main.allow_indiscriminate_remote_control()
     _, window_id = select_item(
         (

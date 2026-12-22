@@ -43,6 +43,7 @@ prefer-no-csd
 
 spawn-at-startup "fcitx5" "-d"
 spawn-at-startup "soteria"
+spawn-at-startup "kitty" "--single-instance" "--start-as=hidden"
 
 // You can change the path where screenshots are saved.
 // A ~ at the front will be expanded to the home directory.
